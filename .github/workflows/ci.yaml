@@ -31,6 +31,13 @@ jobs:
           cache: true
       - run: make test
 
+      - name: Test TypeID prefix vet checks
+        if: matrix.version == '1.27'
+        env:
+          GOTOOLCHAIN: go1.28rc1
+          GOEXPERIMENT: vetfiles
+        run: go test ./internal/prefixcheck
+
   lint:
     name: Lint
     runs-on: ubuntu-latest
