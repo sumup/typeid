@@ -5,6 +5,8 @@ import (
 	"unsafe"
 
 	"github.com/gofrs/uuid/v5"
+
+	"github.com/sumup/typeid/internal/idprefix"
 )
 
 // processor is an internal structure to handle different types of typedIDs, as they
@@ -23,7 +25,7 @@ type processor struct {
 func from[P Prefix](suffix string, p *processor) (typedID[P], error) {
 	var err error
 
-	if err = validatePrefix(getPrefix[P]()); err != nil {
+	if err = idprefix.Validate(getPrefix[P]()); err != nil {
 		return nilID[P](), err
 	}
 
@@ -39,7 +41,7 @@ func from[P Prefix](suffix string, p *processor) (typedID[P], error) {
 func generate[P Prefix](p *processor) (typedID[P], error) {
 	var err error
 
-	if err = validatePrefix(getPrefix[P]()); err != nil {
+	if err = idprefix.Validate(getPrefix[P]()); err != nil {
 		return nilID[P](), err
 	}
 
@@ -55,25 +57,6 @@ func nilID[P Prefix]() typedID[P] {
 	return typedID[P]{
 		uuid: uuid.Nil,
 	}
-}
-
-func validatePrefix(prefix string) error {
-	if prefix == "" {
-		return nil
-	}
-
-	if len(prefix) > MaxPrefixLen {
-		return fmt.Errorf("invalid prefix: %s, prefix length is %d, expected <= %d", prefix, len(prefix), MaxPrefixLen)
-	}
-
-	// Ensure that the prefix has only lowercase ASCII characters and underscores
-	for _, c := range prefix {
-		if c != '_' && (c < 'a' || c > 'z') {
-			return fmt.Errorf("invalid prefix: '%s', prefix should match [a-z_]{0,%d}", prefix, MaxPrefixLen)
-		}
-	}
-
-	return nil
 }
 
 func decodeSuffix(suffix string, p *processor) (uuid.UUID, error) {

@@ -6,6 +6,8 @@ import (
 	"strings"
 
 	"github.com/gofrs/uuid/v5"
+
+	"github.com/sumup/typeid/internal/idprefix"
 )
 
 var (
@@ -14,7 +16,7 @@ var (
 
 const (
 	// MaxPrefixLen is the maximum string length of a [Prefix]. Any generation or parsing of an ID type with a longer prefix will fail.
-	MaxPrefixLen = 63
+	MaxPrefixLen = idprefix.MaxLen
 	suffixStrLen = 26 // base32 of UUID
 )
 
@@ -100,7 +102,7 @@ func FromString[T instance[P], P Prefix](s string) (T, error) {
 }
 
 func FromUUID[T instance[P], P Prefix](u uuid.UUID) (T, error) {
-	if err := validatePrefix(getPrefix[P]()); err != nil {
+	if err := idprefix.Validate(getPrefix[P]()); err != nil {
 		return Nil[T](), err
 	}
 	// TODO: Add UUID validation for specific type
